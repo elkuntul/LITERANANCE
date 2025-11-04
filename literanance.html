@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="id">
+  <!-- Background Aurora -->
+<canvas id="bgCanvas" class="fixed inset-0 -z-10"></canvas>
+
+<script>
+  const canvas = document.getElementById("bgCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  let t = 0;
+
+  function drawAurora(offset, color1, color2, speed, amplitude, glow) {
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height);
+
+    for (let x = 0; x <= canvas.width; x += 20) {
+      let y =
+        canvas.height / 1.6 +
+        Math.sin(x * 0.008 + t * speed + offset) * amplitude +
+        Math.sin(x * 0.015 + t * speed * 0.7 + offset * 2) * (amplitude * 0.6);
+      ctx.lineTo(x, y);
+    }
+
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.closePath();
+
+    let waveGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    waveGradient.addColorStop(0, color1);
+    waveGradient.addColorStop(1, color2);
+
+    ctx.fillStyle = waveGradient;
+    ctx.shadowColor = color1.replace("0.", "1").replace("rgba", "rgb");
+    ctx.shadowBlur = glow;
+    ctx.fill();
+  }
+
+  function animate() {
+    // Background hitam abu pekat
+    let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, "#050505");
+    gradient.addColorStop(1, "#111111");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Layer aurora lebih kuat
+    drawAurora(0, "rgba(16,185,129,0.35)", "rgba(16,185,129,0)", 0.8, 70, 90); // Hijau kuat
+    drawAurora(60, "rgba(6,182,212,0.28)", "rgba(6,182,212,0)", 0.6, 55, 80); // Biru tosca
+    drawAurora(120, "rgba(168,85,247,0.22)", "rgba(168,85,247,0)", 0.4, 45, 70); // Ungu tipis tapi glow
+
+    t += 0.018;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LITERANANCE - Platform Pembelajaran Finansial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #012b10 0%, #1a1a1a 50%, #000000 100%);
+    }
+    .green-gradient {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    .blue-gradient {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(16, 185, 129, 0.25);
+    }
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    .nav-item:hover {
+      color: #10b981;
+    }
+
+    .quiz-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .quiz-option:hover {
+            background-color: #1f2937;
+            border-color: #10b981;
+        }
+        
+        .quiz-option.selected {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+                .news-item {
+            transition: all 0.3s ease;
+        }
+        
+        .news-item:hover {
+            background-color: #1f2937;
+        }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeUp { animation: fadeUp 1s ease-out forwards; }
+  </style>
+</head>
+
+<body class="bg-black text-white min-h-screen">
+ <!-- Navbar -->
+<nav class="bg-gray-900 border-b border-gray-800 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <div class="flex items-center space-x-3">
+        <!-- Logo -->
+        <img src="c:\Users\ASUS\Downloads\6168852d-e056-437a-a555-f02d0b67a3cf.png" 
+             alt="Logo Literanance" 
+             class="h-14 w-14">
+        <h1 class="text-2xl font-bold text-green-400">LITERANANCE</h1>
+      </div>
+      <div class="hidden md:block">
+        <div class="ml-10 flex items-baseline space-x-4">
+          <a href="#" class="nav-item text-white px-3 py-2 text-sm font-medium" onclick="showSection('dashboard')">Dashboard</a>
+          <a href="#" class="nav-item text-gray-300 px-3 py-2 text-sm font-medium" onclick="showSection('modules')">Modul</a>
+          <a href="#" class="nav-item text-gray-300 px-3 py-2 text-sm font-medium" onclick="showSection('quiz')">Quiz</a>
+          <a href="#" class="nav-item text-gray-300 px-3 py-2 text-sm font-medium" onclick="showSection('analysis')">Analisis</a>
+          <a href="#" class="nav-item text-gray-300 px-3 py-2 text-sm font-medium" onclick="showSection('news')">Berita</a>
+          <a href="#" class="nav-item text-gray-300 px-3 py-2 text-sm font-medium" onclick="showSection('advisor')">Advisor</a>
+          <!-- Account Button with Icon -->
+          <button onclick="toggleSidebar()" class="flex items-center space-x-2 text-gray-300 hover:text-green-400 px-3 py-2 text-sm font-medium">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A9 9 0 1119.88 6.196 9 9 0 015.12 17.804z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Account</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<div id="accountSidebar" class="fixed top-0 right-0 w-64 h-full bg-gray-800 shadow-lg transform translate-x-full transition-transform duration-300 ease-in-out z-50">
+  <div class="p-6">
+    <h2 class="text-lg font-bold text-green-400 mb-4 animate-pulse"> Account Menu</h2>
+    <ul class="space-y-3">
+      <li class="transition transform hover:translate-x-2 duration-200">
+        <a href="#" class="block text-gray-200 hover:text-green-400">🏆 Achievement</a>
+      </li>
+      <li class="transition transform hover:translate-x-2 duration-200">
+        <a href="#" class="block text-gray-200 hover:text-green-400">⚙️ Pengaturan</a>
+      </li>
+      <li class="transition transform hover:translate-x-2 duration-200">
+        <a href="#" class="block text-gray-200 hover:text-green-400">📜 Sertifikasi</a>
+      </li>
+      <li class="transition transform hover:translate-x-2 duration-200">
+        <button onclick="openLoginModal()" class="w-full text-left text-gray-200 hover:text-green-400">🔑 Login</button>
+      </li>
+      <li class="transition transform hover:translate-x-2 duration-200">
+        <a href="#" class="block text-gray-200 hover:text-red-400">🚪 Logout</a>
+      </li>
+    </ul>
+    <button onclick="toggleSidebar()" class="mt-6 w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+  <div class="bg-gray-900 p-6 rounded-xl w-96 shadow-lg transform transition-all scale-95" id="loginBox">
+    <h2 class="text-xl font-bold text-green-400 mb-4 animate-bounce">🔐 Login ke Literanance</h2>
+    <form class="space-y-4">
+      <div>
+        <label class="block text-gray-300 text-sm mb-1">Email</label>
+        <input type="email" class="w-full px-3 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-green-400" placeholder="Masukkan email">
+      </div>
+      <div>
+        <label class="block text-gray-300 text-sm mb-1">Password</label>
+        <input type="password" class="w-full px-3 py-2 rounded-md bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-green-400" placeholder="Masukkan password">
+      </div>
+      <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-md font-semibold transition">Login</button>
+    </form>
+    <button onclick="closeLoginModal()" class="mt-4 w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-md">Batal</button>
+  </div>
+</div>
+
+<script>
+  function toggleSidebar() {
+    const sidebar = document.getElementById("accountSidebar");
+    sidebar.classList.toggle("translate-x-full");
+    sidebar.classList.toggle("translate-x-0");
+  }
+
+  function openLoginModal() {
+    document.getElementById("loginModal").classList.remove("hidden");
+    document.getElementById("loginBox").classList.add("scale-100");
+  }
+
+  function closeLoginModal() {
+    document.getElementById("loginModal").classList.add("hidden");
+  }
+</script>
+
+<!-- Dashboard Section -->
+<div id="dashboard" class="section">
+  <!-- Hero Section -->
+  <div class="py-32 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      
+      <!-- Logo Tengah -->
+      <img src="c:\Users\ASUS\Downloads\6168852d-e056-437a-a555-f02d0b67a3cf.png" 
+           alt="Logo Literanance" 
+           class="h-60 mx-auto">
+      
+      <h1 class="text-5xl font-bold mb-6 text-white drop-shadow-lg">
+        <span class="text-green-400">LITERANANCE</span>
+      </h1>
+      <p class="text-xl text-gray-200 mb-8 max-w-3xl mx-auto">
+       Selamat datang di Literanance. Saatnya buka mata, ubah mindset, Pertajam skill dan bangun masa depan yang lebih kuat.
+      </p>
+      <button class="green-gradient text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+        Mulai Belajar Sekarang
+      </button>
+    </div>
+  </div>
+
+
+        <!-- Stats Section -->
+        <div class="py-16 bg-gray-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400">500+</div>
+                        <div class="text-gray-300">Modul Pembelajaran</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400">1000+</div>
+                        <div class="text-gray-300">Soal Quiz</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400">24/7</div>
+                        <div class="text-gray-300">Analisis Real-time</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400">Expert</div>
+                        <div class="text-gray-300">Financial Advisor</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Overview -->
+        <div class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center mb-12">Fitur Unggulan</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-gray-900 p-6 rounded-lg card-hover">
+                        <div class="text-green-400 text-4xl mb-4">📚</div>
+                        <h3 class="text-xl font-semibold mb-3">Modul Pembelajaran</h3>
+                        <p class="text-gray-300">Pelajari investasi, saham, crypto, dan manajemen risiko dengan materi terstruktur</p>
+                    </div>
+                    <div class="bg-gray-900 p-6 rounded-lg card-hover">
+                        <div class="text-green-400 text-4xl mb-4">🎯</div>
+                        <h3 class="text-xl font-semibold mb-3">Quiz Interaktif</h3>
+                        <p class="text-gray-300">Uji pemahaman Anda dengan quiz yang menarik dan menantang</p>
+                    </div>
+                    <div class="bg-gray-900 p-6 rounded-lg card-hover">
+                        <div class="text-green-400 text-4xl mb-4">📊</div>
+                        <h3 class="text-xl font-semibold mb-3">Analisis Chart</h3>
+                        <p class="text-gray-300">Analisis pergerakan harga dengan tools chart profesional</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warren Buffet Quote Section -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="bg-gray-800 rounded-2xl shadow-lg overflow-hidden flex flex-col md:flex-row items-center gap-6 transform transition duration-300 hover:scale-105 hover:shadow-2xl">
+    
+    <!-- Gambar -->
+    <div class="md:w-1/3 w-full">
+      <img src="https://cdn01.metrotvnews.com/dynamic/content/2025/09/03/kewCMYLG/a_68b7f6c0897cd.jpg?w=720" 
+           alt="Warren Buffet" 
+           class="w-full h-64 object-cover md:rounded-l-2xl">
+    </div>
+    
+    <!-- Quotes -->
+    <div class="md:w-2/3 w-full p-6 text-center md:text-left">
+      <p class="text-xl italic text-gray-200 leading-relaxed"> 
+        "The best investment you can make is in yourself" 
+      </p>
+      <p class="mt-4 text-green-400 font-semibold">– Warren Buffet</p>
+    </div>
+  </div>
+</div>
+<style>
+  @keyframes fadeUp {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-fadeUp {
+    animation: fadeUp 1s ease-out forwards;
+  }
+</style>
+
+<div class="flex justify-center items-center w-full mt-16 mb-16">
+  <div class="relative group w-full max-w-4xl rounded-3xl overflow-hidden cursor-pointer shadow-2xl">
+    
+    <!-- Gambar -->
+    <img src="c:\Users\ASUS\Downloads\Warren Buffet_Nero_AI_Image_Upscaler_Photo_Face.png" 
+         alt="Investor Image" 
+         class="w-full h-[420px] object-cover transform transition duration-700 group-hover:scale-110 brightness-75">
+
+    <!-- Overlay Aurora Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-green-900/40 to-transparent"></div>
+
+    <!-- Text + Button di tengah -->
+    <div class="absolute inset-0 flex flex-col justify-center items-center text-center px-8">
+      <h2 class="text-green-300 text-lg md:text-2xl font-bold leading-relaxed drop-shadow-lg animate-fadeUp" style="animation-delay: 0.2s;">
+        Ikuti kelas eksekutif para <span class="text-green-400">investor</span> & tokoh <span class="text-green-400">cendikiawan</span> <br>
+        yang telah mengarungi market, ekonomi, dan pasar modal selama beberapa dekade
+      </h2>
+      
+      <button class="mt-6 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold px-8 py-3 rounded-full shadow-[0_0_25px_rgba(34,197,94,0.7)] hover:shadow-[0_0_35px_rgba(34,197,94,0.9)] hover:scale-105 transition-all animate-fadeUp" style="animation-delay: 0.6s;">
+        🚀 Join Our Class
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Animasi FadeUp -->
+<style>
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeUp {
+    opacity: 0;
+    animation: fadeUp 1s ease forwards;
+  }
+</style>
+
+
+
+        <!-- Subscription Plans -->
+        <div class="py-16 bg-gray-900">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center mb-4">Pilih Paket Berlangganan</h2>
+                <p class="text-gray-300 text-center mb-12 max-w-2xl mx-auto">Dapatkan akses penuh ke semua fitur pembelajaran finansial dengan paket yang sesuai kebutuhan Anda</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Basic Plan -->
+                    <div class="bg-black border border-gray-700 rounded-lg p-8 card-hover relative">
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold mb-2">Basic</h3>
+                            <div class="text-3xl font-bold text-green-400 mb-1">Rp 99K</div>
+                            <div class="text-gray-400 text-sm mb-6">/bulan</div>
+                            
+                            <ul class="text-left space-y-3 mb-8">
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">10 Modul Pembelajaran Dasar</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Quiz Interaktif Terbatas</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Berita Finansial Harian</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Chart Analisis Basic</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-gray-500 mr-3">✗</span>
+                                    <span class="text-gray-500">AI Financial Advisor</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-gray-500 mr-3">✗</span>
+                                    <span class="text-gray-500">Portfolio Analysis</span>
+                                </li>
+                            </ul>
+                            
+                            <button class="w-full bg-gray-700 text-white py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors">
+                                Pilih Basic
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Premium Plan -->
+                    <div class="bg-black border-2 border-green-500 rounded-lg p-8 card-hover relative">
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                            <span class="bg-green-500 text-black px-4 py-1 rounded-full text-sm font-semibold">POPULER</span>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold mb-2">Premium</h3>
+                            <div class="text-3xl font-bold text-green-400 mb-1">Rp 199K</div>
+                            <div class="text-gray-400 text-sm mb-6">/bulan</div>
+                            
+                            <ul class="text-left space-y-3 mb-8">
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">50+ Modul Pembelajaran Lengkap</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Quiz Unlimited + Sertifikat</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Berita & Market Alert Real-time</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Chart Analisis Professional</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">AI Financial Advisor</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Portfolio Analysis Basic</span>
+                                </li>
+                            </ul>
+                            
+                            <button class="w-full green-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                                Pilih Premium
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Pro Plan -->
+                    <div class="bg-black border border-yellow-500 rounded-lg p-8 card-hover relative">
+                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                            <span class="bg-yellow-500 text-black px-4 py-1 rounded-full text-sm font-semibold">EXPERT</span>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-xl font-semibold mb-2">Pro</h3>
+                            <div class="text-3xl font-bold text-yellow-400 mb-1">Rp 399K</div>
+                            <div class="text-gray-400 text-sm mb-6">/bulan</div>
+                            
+                            <ul class="text-left space-y-3 mb-8">
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Semua Fitur Premium</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Mentoring 1-on-1 Bulanan</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Trading Signals Premium</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Advanced Portfolio Analysis</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Exclusive Webinar Access</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <span class="text-green-400 mr-3">✓</span>
+                                    <span class="text-gray-300">Priority Customer Support</span>
+                                </li>
+                            </ul>
+                            
+                            <button class="w-full bg-gradient-to-r from-yellow-500 to-orange-500 text-black py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                                Pilih Pro
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Money Back Guarantee -->
+                <div class="text-center mt-12">
+                    <div class="inline-flex items-center bg-gray-800 rounded-lg px-6 py-3">
+                        <div class="text-green-400 text-2xl mr-3">🛡️</div>
+                        <div>
+                            <div class="font-semibold">30 Hari Garansi Uang Kembali</div>
+                            <div class="text-sm text-gray-400">Tidak puas? Dapatkan refund 100%</div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modules Section -->
+    <div id="modules" class="section hidden py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">Modul Pembelajaran</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Investasi Dasar - Warren Buffett -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+    <!-- Warren Buffett Photo -->
+    <div class="h-32 relative overflow-hidden">
+        <img src="https://magazine.luxus-plus.com/wp-content/uploads/2025/05/Warren_Buffet.jpg" 
+             alt="Warren Buffett"
+             class="absolute inset-0 w-full h-full object-cover object-top"/>
+        <div class="absolute inset-0 bg-gradient-to-br from-green-500/60 to-green-450/60"></div>
+        <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Warren Buffett</div>
+    </div>
+    <div class="p-6">
+        <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center text-2xl">💰</div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold">Investasi Dasar</h3>
+                <p class="text-sm text-gray-400">12 Pelajaran • Warren Buffett Method</p>
+            </div>
+        </div>
+        <p class="text-gray-300 mb-4">Pelajari filosofi investasi value investing ala Warren Buffett dan strategi jangka panjang</p>
+        <div class="flex justify-between items-center">
+            <span class="text-green-400 text-sm">Pemula</span>
+            <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+        </div>
+    </div>
+</div>
+
+
+                <!-- Investasi Saham - Timothy Ronald -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+    <!-- Timothy Ronald Photo -->
+    <div class="h-32 relative overflow-hidden">
+        <img src="https://media.matamata.com/thumbs/2025/08/28/34296-timothy-ronald/745x489-img-34296-timothy-ronald.jpg" 
+             alt="Timothy Ronald"
+             class="absolute inset-0 w-full h-full object-cover object-top"/>
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-500/60 to-purple-450/60"></div>
+        <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Timothy Ronald </div>
+    </div>
+    <div class="p-6">
+        <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-2xl">📈</div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold">Investasi Saham</h3>
+                <p class="text-sm text-gray-400">20 Pelajaran • Timothy Ronald Method</p>
+            </div>
+        </div>
+        <p class="text-gray-300 mb-4">Teknik analisis saham modern dan strategi keuangan yang telah terbukti efektif</p>
+        <div class="flex justify-between items-center">
+            <span class="text-yellow-400 text-sm">Menengah</span>
+            <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+        </div>
+    </div>
+</div>
+
+
+               <!-- Cryptocurrency - Kalimasada -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+    <!-- Kalimasada Photo -->
+    <div class="h-32 relative overflow-hidden">
+     <img src="https://ntbsatu.com/wp-content/uploads/2025/06/Kalimasada_11zon.webp" 
+     alt="Kalimasada"
+     class="absolute inset-0 w-full h-full object-cover object-top"/>
+
+
+             class="absolute inset-0 w-full h-full object-cover"/>
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-400/60 to-red-450/60"></div>
+        <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Kalimasada </div>
+    </div>
+    <div class="p-6">
+        <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center text-2xl">₿</div>
+            <div class="ml-4">
+                <h3 class="text-lg font-semibold">Cryptocurrency</h3>
+                <p class="text-sm text-gray-400">18 Pelajaran • Kalimasada Method</p>
+            </div>
+        </div>
+        <p class="text-gray-300 mb-4">Strategi crypto trading dan blockchain analysis dari perspektif expert Indonesia</p>
+        <div class="flex justify-between items-center">
+            <span class="text-red-400 text-sm">Menengah-Lanjutan</span>
+            <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+        </div>
+    </div>
+</div>
+
+<!-- pengantar ekonomi  -->
+ <div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://assets.promediateknologi.id/crop/0x0:0x0/0x0/webp/photo/p3/103/2025/03/27/Screenshot-2025-03-27-at-150042-3932873516.png" 
+      alt="Pengantar Pkonomi"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-green-600/60 to-black-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Ferry irwandi</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center text-2xl">🪙</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold"> pengantar ekonomi</h3>
+        <p class="text-sm text-gray-400">10 Pelajaran • Advanced Strategies</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Pahami dasar dasar ekonomi, dari kebutuhan dan kelangkaan hingga inflasi dan deflasi</p>
+    <div class="flex justify-between items-center">
+      <span class="text-yellow-400 text-sm">Pemula - Advanced</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- crypto smart money  -->
+
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://www.investmentbankingcouncil.org/images/financial-engineering.jpg"
+      alt="Risk Management"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">crypto smart money</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center text-2xl">💸</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">cara kerja crypto berbasis blockchain & cryptografi</h3>
+        <p class="text-sm text-gray-400">10 Pelajaran • Professional Method</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Pelajari cara mengatur arus kas keuangan anda</p>
+    <div class="flex justify-between items-center">
+      <span class="text-green-400 text-sm">pemula</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Trading crypto  -->
+
+                <div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://www.foreximf.com/upload/image/blog/panduan_trading_pemula_modal_kecil_mulai_dari_nol_tanpa_takut_rugi/1-_panduan_trading_pemula_modal_kecil.png" 
+      alt="Trading Crypto"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-purple-600/60 to-pink-700/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Advanced Trading</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-2xl">📊</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Trading Crypto</h3>
+        <p class="text-sm text-gray-400">20 Pelajaran • Advanced Strategies</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Teknik trading crypto advanced, DeFi, dan strategi profit maksimal</p>
+    <div class="flex justify-between items-center">
+      <span class="text-red-400 text-sm">Expert</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- Security analysis -->
+
+  <div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://eu-images.contentstack.com/v3/assets/bltabaa95ef14172c61/blt42223e607e7fb080/67921fb59eccf0eb633dc76d/blackrock-office-2024-bbg.jpg" 
+      alt="Security analysis"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-red-600/60 to-black-600/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Security analysis</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-2xl">⚡</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">analisis sekuritas saham</h3>
+        <p class="text-sm text-gray-400">20 Pelajaran • Advanced Strategies</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">menjelaskan teori dan praktik analisis sekuritas (saham) untuk value investing</p>
+    <div class="flex justify-between items-center">
+      <span class="text-red-400 text-sm">Expert</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+               <!-- Risk Management -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://www.accountingseed.com/wp-content/uploads/2023/02/Risk-Management-Blog-Image.png"
+      alt="Risk Management"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Risk Management</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center text-2xl">🛡️</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Manajemen Risiko</h3>
+        <p class="text-sm text-gray-400">10 Pelajaran • Professional Method</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Pelajari cara mengelola risiko investasi dan melindungi portfolio Anda</p>
+    <div class="flex justify-between items-center">
+      <span class="text-yellow-400 text-sm">Menengah</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- Blockchain -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="data:image/jpeg;base64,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"
+      alt="Blockchain"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Blockchain</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center text-2xl">🔗</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Dasar Blockchain</h3>
+        <p class="text-sm text-gray-400">12 Pelajaran • Fundamental</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Kenali teknologi blockchain dan bagaimana ia merevolusi dunia digital</p>
+    <div class="flex justify-between items-center">
+      <span class="text-green-400 text-sm">Pemula</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- NFT -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://pluang-production-financial-content.s3.ap-southeast-1.amazonaws.com/production/2022/04/l2j0n8qdjh96arx19y%3A1.%20Apa%20Itu%20NFT-100.jpg"
+      alt="NFT"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">NFT</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center text-2xl">🎨</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">NFT & Koleksi Digital</h3>
+        <p class="text-sm text-gray-400">8 Pelajaran • Market Trends</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Pelajari cara kerja NFT dan potensi bisnis dari aset digital unik</p>
+    <div class="flex justify-between items-center">
+      <span class="text-yellow-400 text-sm">Menengah</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- DeFi -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://news.tokocrypto.com/wp-content/uploads/2025/03/DEFI.png"
+      alt="DeFi"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">DeFi</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-pink-600 rounded-lg flex items-center justify-center text-2xl">💸</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Decentralized Finance</h3>
+        <p class="text-sm text-gray-400">15 Pelajaran • Finance Revolution</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Masuk ke dunia DeFi dan pahami ekosistem keuangan terdesentralisasi</p>
+    <div class="flex justify-between items-center">
+      <span class="text-red-400 text-sm">Lanjutan</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- Smart Contract -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://image.web.id/images/how-to-make-a-smart-contract-work-for-the-insuranc.png"
+      alt="Smart Contract"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Smart Contract</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center text-2xl">📜</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Pemrograman Smart Contract</h3>
+        <p class="text-sm text-gray-400">20 Pelajaran • Solidity Basics</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Belajar bikin kontrak pintar di Ethereum dan blockchain lainnya</p>
+    <div class="flex justify-between items-center">
+      <span class="text-green-400 text-sm">Pemula</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+<!-- Web3 Development -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://www.lowyinstitute.org/sites/default/files/styles/interpreter_article_image/public/2022-09/Web3%20compressed.jpg?itok=liWOCGum"
+      alt="Web3 Development"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Web3 Development</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center text-2xl">🌐</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Web3 Development</h3>
+        <p class="text-sm text-gray-400">18 Pelajaran • Build the Future</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Bangun aplikasi terdesentralisasi dengan teknologi Web3</p>
+    <div class="flex justify-between items-center">
+      <span class="text-yellow-400 text-sm">Menengah</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+
+               <!-- Financial Planning -->
+<div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://blogger.googleusercontent.com/img/a/AVvXsEh1p8wyhoxzoVOE8vgbP_OWtc4jqiQYWqQc0u0Sal6W-6mVBJ68HmrvnEs-Hy9VG6HsbsdTPLFIWEG0DKnJlwjKWuBpn5q9uS3B93RBqQlGx1Yx_0IR64cUWkTdvZamWrf0JJOpVktE92j1l5mbRJvaB2CDjQja8Lwz_bi1qGvvitzYzCuptg-kAx3c0g0=w1200-h630-p-k-no-nu"
+      alt="Financial Planning"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-teal-600/60 to-cyan-700/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">Financial Planning</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-teal-500 rounded-lg flex items-center justify-center text-2xl">📋</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Perencanaan Keuangan</h3>
+        <p class="text-sm text-gray-400">14 Pelajaran • Comprehensive Guide</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Buat rencana keuangan jangka panjang dan capai tujuan finansial Anda</p>
+    <div class="flex justify-between items-center">
+      <span class="text-green-400 text-sm">Pemula</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+    <!-- cashflow management -->
+
+ <div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="https://www.investmentbankingcouncil.org/images/financial-engineering.jpg"
+      alt="Risk Management"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-gray-600/60 to-gray-800/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">cashflow Management</div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center text-2xl">💸</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold">Menejemen Arus Kas</h3>
+        <p class="text-sm text-gray-400">10 Pelajaran • Professional Method</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">Pelajari cara mengatur arus kas keuangan anda</p>
+    <div class="flex justify-between items-center">
+      <span class="text-green-400 text-sm">pemula</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- Security analysis -->
+
+  <div class="bg-gray-900 rounded-lg overflow-hidden card-hover">
+  <div class="h-32 relative overflow-hidden">
+    <img src="data:image/jpeg;base64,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" 
+      alt="Security analysis"
+      class="absolute inset-0 w-full h-full object-cover object-center"/>
+    <div class="absolute inset-0 bg-gradient-to-br from-red-600/60 to-black-600/60"></div>
+    <div class="absolute bottom-2 left-4 text-white text-xs font-semibold">memilih asuransi </div>
+  </div>
+  <div class="p-6">
+    <div class="flex items-center mb-4">
+      <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-2xl">⚡</div>
+      <div class="ml-4">
+        <h3 class="text-lg font-semibold"> produk asuransi </h3>
+        <p class="text-sm text-gray-400">20 Pelajaran • Advanced Strategies</p>
+      </div>
+    </div>
+    <p class="text-gray-300 mb-4">cara & strategi memilih produk asuransi</p>
+    <div class="flex justify-between items-center">
+      <span class="text-red-400 text-sm">Expert</span>
+      <button class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600">Mulai</button>
+    </div>
+  </div>
+</div>
+
+ 
+
+
+
+
+            </div>
+            
+        </div>
+    </div>
+
+  <!-- Quiz Section -->
+    <div id="quiz" class="section hidden py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">Quiz</h2>
+            
+            <div id="quiz-selection" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-900 rounded-lg p-6 card-hover cursor-pointer" onclick="startQuiz('investasi')">
+                    <h3 class="text-xl font-semibold mb-3">Quiz Investasi Dasar</h3>
+                    <p class="text-gray-300 mb-4">10 soal tentang dasar-dasar investasi</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-green-400">Tingkat: Pemula</span>
+                        <span class="text-sm text-gray-400">⏱️ 10 menit</span>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900 rounded-lg p-6 card-hover cursor-pointer" onclick="startQuiz('saham')">
+                    <h3 class="text-xl font-semibold mb-3">Quiz Saham</h3>
+                    <p class="text-gray-300 mb-4">15 soal tentang investasi saham</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-yellow-400">Tingkat: Menengah</span>
+                        <span class="text-sm text-gray-400">⏱️ 15 menit</span>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900 rounded-lg p-6 card-hover cursor-pointer" onclick="startQuiz('crypto')">
+                    <h3 class="text-xl font-semibold mb-3">Quiz Cryptocurrency</h3>
+                    <p class="text-gray-300 mb-4">12 soal tentang dunia crypto</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-red-400">Tingkat: Lanjutan</span>
+                        <span class="text-sm text-gray-400">⏱️ 12 menit</span>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-900 rounded-lg p-6 card-hover cursor-pointer" onclick="startQuiz('risk')">
+                    <h3 class="text-xl font-semibold mb-3">Quiz Manajemen Risiko</h3>
+                    <p class="text-gray-300 mb-4">8 soal tentang pengelolaan risiko</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-yellow-400">Tingkat: Menengah</span>
+                        <span class="text-sm text-gray-400">⏱️ 8 menit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Game -->
+            <div id="quiz-game" class="hidden">
+                <div class="bg-gray-900 rounded-lg p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 id="quiz-title" class="text-2xl font-bold"></h3>
+                        <div class="flex items-center space-x-4">
+                            <span id="quiz-timer" class="text-green-400 font-semibold">⏱️ 10:00</span>
+                            <span id="quiz-progress" class="text-gray-400">1/10</span>
+                        </div>
+                    </div>
+                    
+                    <div id="quiz-question" class="mb-8">
+                        <h4 class="text-xl mb-6" id="question-text"></h4>
+                        <div id="quiz-options" class="space-y-3">
+                            <!-- Options will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button id="prev-btn" class="bg-gray-700 text-white px-6 py-2 rounded hover:bg-gray-600 disabled:opacity-50" disabled>Sebelumnya</button>
+                        <button id="next-btn" class="bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600">Selanjutnya</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Results -->
+            <div id="quiz-results" class="hidden">
+                <div class="bg-gray-900 rounded-lg p-8 text-center">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-2xl font-bold mb-4">Quiz Selesai!</h3>
+                    <div class="text-4xl font-bold text-green-400 mb-2" id="final-score">0/10</div>
+                    <p class="text-gray-300 mb-6" id="score-message"></p>
+                    <div class="flex justify-center space-x-4">
+                        <button class="bg-green-500 text-white px-6 py-3 rounded hover:bg-green-600" onclick="resetQuiz()">Coba Lagi</button>
+                        <button class="bg-gray-700 text-white px-6 py-3 rounded hover:bg-gray-600" onclick="backToQuizSelection()">Pilih Quiz Lain</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- Analysis Section -->
+<div id="analysis" class="section hidden py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl font-bold text-center mb-12 text-white">
+      Analisis Chart & Market
+    </h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Chart Area (2/3) -->
+<div class="lg:col-span-2">
+  <div class="bg-gray-900 rounded-lg p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-semibold text-white">Chart Analisis</h3>
+     <select id="assetSelect" class="bg-gray-800 text-white px-3 py-2 rounded-lg">
+  <!-- Crypto -->
+  <optgroup label="Cryptocurrency">
+    <option value="BINANCE:BTCUSDT">Bitcoin (BTC)</option>
+    <option value="BINANCE:ETHUSDT">Ethereum (ETH)</option>
+    <option value="BINANCE:BNBUSDT">Binance Coin (BNB)</option>
+    <option value="BINANCE:ADAUSDT">Cardano (ADA)</option>
+    <option value="BINANCE:ADAUSDT">XRP (xrp)</option>
+    <option value="BINANCE:ADAUSDT">DOGE (doge)</option>
+  </optgroup>
+
+  <!-- US Bluechip Stocks -->
+  <optgroup label="US Bluechip Stocks">
+    <option value="NASDAQ:AAPL">Apple (AAPL)</option>
+    <option value="NASDAQ:MSFT">Microsoft (MSFT)</option>
+    <option value="NASDAQ:AMZN">Amazon (AMZN)</option>
+    <option value="NASDAQ:GOOGL">Alphabet (GOOGL)</option>
+    <option value="NASDAQ:META">Meta (META)</option>
+    <option value="NASDAQ:NVDA">Nvidia (NVDA)</option>
+    <option value="NASDAQ:TSLA">Tesla (TSLA)</option>
+  </optgroup>
+
+  <!-- Indonesia Bluechip -->
+  <optgroup label="Indonesia Bluechip">
+    <option value="IDX:BBCA">Bank Central Asia (BBCA)</option>
+  </optgroup>
+</select>
+
+    </div>
+
+    <!-- TradingView Embed -->
+    <div class="tradingview-widget-container">
+      <div id="tradingview_chart"></div>
+    </div>
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+      let tvWidget;
+
+      function loadChart(symbol) {
+        if (tvWidget) {
+          tvWidget.remove();
+        }
+        tvWidget = new TradingView.widget({
+          "container_id": "tradingview_chart",
+          "width": "100%",
+          "height": 500,
+          "symbol": symbol,
+          "interval": "30",
+          "timezone": "Etc/UTC",
+          "theme": "dark",
+          "style": "1",
+          "locale": "id",
+          "toolbar_bg": "#000000",
+          "enable_publishing": false,
+          "hide_legend": false,
+          "save_image": false,
+          "studies": []
+        });
+      }
+
+      // Default chart
+      loadChart("BINANCE:BTCUSDT");
+
+      // Change chart on select
+      document.getElementById("assetSelect").addEventListener("change", function () {
+        loadChart(this.value);
+      });
+    </script>
+  </div>
+</div>
+
+      
+
+      <!-- Market Data (1/3) -->
+      <div class="space-y-6">
+       <!-- Top Cryptocurrencies -->
+<div class="bg-gray-900 rounded-lg p-6">
+  <h3 class="text-xl font-semibold mb-4 text-white">Top Cryptocurrency</h3>
+  <div class="space-y-3">
+
+  <div class="space-y-4">
+
+  <!-- Bitcoin -->
+  <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg">
+    <div class="flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="w-8 h-8">
+        <circle cx="16" cy="16" r="16" fill="#f7931a"/>
+        <path fill="#fff" d="M20.9 14.6c.3-2-1.2-3.1-3.3-3.8l.7-2.8-1.7-.4-.7 2.7c-.5-.1-1-.2-1.5-.3l.7-2.7-1.7-.4-.7 2.8c-.4-.1-.7-.1-1.1-.2l-2.3-.6-.5 1.8s1.2.3 1.1.3c.6.1.7.6.7.9l-1.8 7c0 .2-.1.5-.5.4.1.1-1.1-.3-1.1-.3l-.9 2 2.2.6c.4.1.9.2 1.3.3l-.7 2.9 1.7.4.7-2.8c.5.1 1 .2 1.5.3l-.7 2.8 1.7.4.7-2.9c2.9.6 5 .4 5.9-2.3.7-2.1 0-3.3-1.5-4.1.9-.2 1.6-.8 1.8-2zm-3.2 4.3c-.5 2-3.9.9-5 .6l.9-3.7c1.1.3 4.6.9 4.1 3.1zm.5-4.3c-.4 1.8-3.2.9-4.1.6l.8-3.2c.9.2 3.7.7 3.3 2.6z"/>
+      </svg>
+      <div class="ml-3">
+        <div class="font-semibold text-white">Bitcoin</div>
+        <div class="text-sm text-gray-400">BTC</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="font-semibold text-white">$109,124.39</div>
+      <div class="text-sm text-red-400">−1.91%</div>
+    </div>
+  </div>
+
+  <!-- Ethereum -->
+  <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg">
+    <div class="flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 417" class="w-8 h-8">
+        <path fill="#343434" d="M127.9 0L124 13v267l3.9 3.9 127.9-75.5z"/>
+        <path fill="#8C8C8C" d="M127.9 0L0 208.4l127.9 75.5V0z"/>
+        <path fill="#3C3C3B" d="M127.9 312.7l-2.2 2.6v101.7l2.2 6.4 128-180.6z"/>
+        <path fill="#8C8C8C" d="M127.9 423.4V312.7L0 242.8z"/>
+        <path fill="#141414" d="M127.9 283.9l127.9-75.5-127.9-58.3z"/>
+        <path fill="#393939" d="M0 208.4l127.9 75.5v-133.8z"/>
+      </svg>
+      <div class="ml-3">
+        <div class="font-semibold text-white">Ethereum</div>
+        <div class="text-sm text-gray-400">ETH</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="font-semibold text-white">$3,908.37</div>
+      <div class="text-sm text-red-400">−3.24%</div>
+    </div>
+  </div>
+
+  <!-- BNB -->
+  <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg">
+    <div class="flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2500 2500" class="w-8 h-8">
+        <path fill="#f3ba2f" d="M1249.8 0l295.5 171-1062 612.4-295.5-171zm0 0l295.5 171L483.4 953.6l-295.5-171zm0 1718.6l295.5 171-1062 612.4-295.5-171zm0 0l295.5 171L483.4 2672.2l-295.5-171z"/>
+      </svg>
+      <div class="ml-3">
+        <div class="font-semibold text-white">Binance Coin</div>
+        <div class="text-sm text-gray-400">BNB</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="font-semibold text-white">$937.18</div>
+      <div class="text-sm text-green-400">+0.8%</div>
+    </div>
+  </div>
+
+  <!-- Cardano -->
+  <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg">
+    <div class="flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000" class="w-8 h-8">
+        <circle cx="1000" cy="1000" r="1000" fill="#0033ad"/>
+        <circle cx="1000" cy="1000" r="250" fill="#fff"/>
+      </svg>
+      <div class="ml-3">
+        <div class="font-semibold text-white">Cardano</div>
+        <div class="text-sm text-gray-400">ADA</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="font-semibold text-white">$0.7704</div>
+      <div class="text-sm text-green-400">+2.5%</div>
+    </div>
+  </div>
+
+  <!-- Solana -->
+  <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg">
+    <div class="flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="w-8 h-8">
+        <linearGradient id="sol" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="#9945FF"/>
+          <stop offset="100%" stop-color="#14F195"/>
+        </linearGradient>
+        <rect width="400" height="400" rx="80" fill="url(#sol)"/>
+      </svg>
+      <div class="ml-3">
+        <div class="font-semibold text-white">Solana</div>
+        <div class="text-sm text-gray-400">SOL</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="font-semibold text-white">$193.72</div>
+      <div class="text-sm text-red-400">−0.9%</div>
+    </div>
+  </div>
+
+  <!-- XRP -->
+  <div class="flex justify-between items-center bg-gray-900 p-3 rounded-lg">
+    <div class="flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" class="w-8 h-8">
+        <circle cx="200" cy="200" r="200" fill="#000"/>
+        <path fill="#fff" d="M100 120c50 50 150 50 200 0M100 280c50-50 150-50 200 0"/>
+      </svg>
+      <div class="ml-3">
+        <div class="font-semibold text-white">XRP</div>
+        <div class="text-sm text-gray-400">XRP</div>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="font-semibold text-white">$2.7509</div>
+      <div class="text-sm text-red-400">0.9%</div>
+    </div>
+  </div>
+  </div>
+ </div>
+
+
+
+        <!-- Market Summary -->
+        <div class="bg-gray-900 rounded-lg p-6">
+          <h3 class="text-xl font-semibold mb-4 text-white">Ringkasan Market</h3>
+          <div class="space-y-3 text-white">
+            <div class="flex justify-between">
+              <span class="text-gray-400">Market Cap</span>
+              <span class="font-semibold">$1.65T</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">24h Volume</span>
+              <span class="font-semibold">$89.2B</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">BTC Dominance</span>
+              <span class="font-semibold">52.3%</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">Fear & Greed</span>
+              <span class="font-semibold text-yellow-400">Neutral (50)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+    </div>
+  </div>
+  </div>
+  </div>
+    </div> 
+    </div> 
+  </div> 
+</div> 
+
+
+   <!-- News Section (Premium Minimalist Style) -->
+<div id="news" class="section hidden py-14">
+  <div class="max-w-7xl mx-auto px-4">
+    <h2 class="text-3xl font-bold text-center mb-10 text-gray-100">Berita Finansial Terkini</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Card Template -->
+
+       <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://monitorday.com/wp-content/uploads/2025/04/Nvidia.jpg" alt="Nvidia"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-green-400 text-black text-xs px-2 py-0.5 rounded">SAHAM</span>
+            <span class="text-xs text-gray-300">2 hari lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            Saham Nvidia Naik 8% Setelah Laporan Q3
+          </h3>
+          <p class="text-sm text-gray-300">Kinerja AI dorong kapitalisasi Nvidia ke level tertinggi baru...</p>
+        </div>
+      </div>
+
+      
+
+      <!-- Card 2 -->
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://imagedelivery.net/H6_s_Eb_ylTWnSEV3HlmYQ/7db6b149-b125-4363-e113-c5a5fc8f4200/public" alt="Bitcoin"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-orange-400 text-black text-xs px-2 py-0.5 rounded">CRYPTO</span>
+            <span class="text-xs text-gray-300">2 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            Bitcoin rebound ke $114.000
+          </h3>
+          <p class="text-sm text-gray-300">Support kuat di $109.500, koreksi sehat sebelum reli berikutnya...</p>
+        </div>
+      </div>
+
+      <!-- Card 1 -->
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://akcdn.detik.net.id/visual/2024/12/15/us-economy-rate_169.jpeg?w=1200" alt="Ekonomi"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <!-- Gradient bawah -->
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-yellow-400 text-black text-xs px-2 py-0.5 rounded">EKONOMI</span>
+            <span class="text-xs text-gray-300">24 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            The Fed akan pangkas suku bunga 0,23 
+          </h3>
+          <p class="text-sm text-gray-300">JPMorgan memprediksi pemangkasan 25 bps pada rapat 17 September...</p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://infobanknews.com/wp-content/uploads/2023/08/ihsg-ditutup-menguat_169-jpeg.webp" alt="IHSG"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-red-500 text-black text-xs px-2 py-0.5 rounded">EKONOMI</span>
+            <span class="text-xs text-gray-300">5 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            IHSG menguat 
+          </h3>
+          <p class="text-sm text-gray-300">Lanjutkan Reli, IHSG Dibuka Menguat Tipis 0,18% ke 8.137</p>
+        </div>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://blog.nanovest.io/wp-content/uploads/2023/07/Kamus-Investasi-Nanovest-Istilah-Altcoin.webp" alt="Bitcoin"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-orange-500 text-black text-xs px-2 py-0.5 rounded">CRYPTO</span>
+      <span class="text-xs text-gray-300">2 hari lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Altcoin Hijau, MYX & XPL Melonjak 25% Sehari
+    </h3>
+    <p class="text-sm text-gray-300">Pasar kripto kembali optimis dengan lonjakan signifikan pada altcoin besar...</p>
+  </div>
+</div>
+
+
+
+      <!-- Card 4 -->
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://images.boersenmedien.com/images/b27aee8a-b08e-416f-b510-ad4a216e5297.jpg?w=1280&webp=true" alt="Michael Saylor"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-orange-400 text-black text-xs px-2 py-0.5 rounded">CRYPTO</span>
+            <span class="text-xs text-gray-300">12 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            Michael Saylor Borong Bitcoin $500 Juta
+          </h3>
+          <p class="text-sm text-gray-300">MicroStrategy tambah 4.500 BTC, makin kukuhkan dominasinya...</p>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://awsimages.detik.net.id/visual/2025/05/13/emas-gold-bar-1747107954987_169.jpeg?w=650" alt="Emas"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-yellow-400 text-black text-xs px-2 py-0.5 rounded">KOMODITAS</span>
+            <span class="text-xs text-gray-300">1 hari lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            Harga Emas Sentuh Rekor $2.600/Oz
+          </h3>
+          <p class="text-sm text-gray-300">Investor global beralih ke emas sebagai aset safe haven utama...</p>
+        </div>
+      </div>
+
+      <!-- 10 Berita Tambahan -->
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://images.bisnis.com/posts/2025/03/13/1860972/logo_bank_indonesia_404800097_bloomberg_rosa_panggabean_-_bisniscom_bisnis_indonesia_1732495928.jpg" alt="Bank Indonesia"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-blue-400 text-black text-xs px-2 py-0.5 rounded">MONETER</span>
+            <span class="text-xs text-gray-300">3 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            BI Pertahankan Suku Bunga di 6,25%
+          </h3>
+          <p class="text-sm text-gray-300">Bank Indonesia menjaga stabilitas rupiah di tengah tekanan global...</p>
+        </div>
+      </div>
+
+
+  <!-- Card 1 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://imagedelivery.net/H6_s_Eb_ylTWnSEV3HlmYQ/7db6b149-b125-4363-e113-c5a5fc8f4200/public" alt="Bitcoin"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-orange-400 text-black text-xs px-2 py-0.5 rounded">CRYPTO</span>
+        <span class="text-xs text-gray-300">2 jam lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Bitcoin rebound ke $114.000
+      </h3>
+      <p class="text-sm text-gray-300">Support kuat di $109.500, koreksi sehat sebelum reli berikutnya...</p>
+    </div>
+  </div>
+
+  <!-- Card 2 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://images.goway.com/production/featured_images/View-of-downtown-Shanghai-skyline-at-twilight-in-China%20_iStock-1031781438.jpg?VersionId=NAttsb7CpfztlS2leLO4tzRWWtlt2wRX" alt="Ethereum"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-purple-500 text-black text-xs px-2 py-0.5 rounded">DEFI</span>
+        <span class="text-xs text-gray-300">4 jam lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Ethereum menuju upgrade "Shanghai 2.0"
+      </h3>
+      <p class="text-sm text-gray-300">Upgrade besar dijadwalkan bulan depan, fokus ke efisiensi gas dan staking...</p>
+    </div>
+  </div>
+
+  <!-- Card 3 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://www.krusial.com/wp-content/uploads/2025/08/Solana.webp" alt="Solana"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-cyan-400 text-black text-xs px-2 py-0.5 rounded">ALTCOIN</span>
+        <span class="text-xs text-gray-300">6 jam lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Solana naik 12% usai integrasi dengan PayPal
+      </h3>
+      <p class="text-sm text-gray-300">Adopsi semakin luas, ekosistem DeFi Solana mulai menarik investor besar...</p>
+    </div>
+  </div>
+
+  <!-- Card 4 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://public.bnbstatic.com/image/cms/blog/20220708/f2031be4-e4e2-4c83-ab32-ea86f79a7134.png" alt="BNB"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-yellow-400 text-black text-xs px-2 py-0.5 rounded">EXCHANGE</span>
+        <span class="text-xs text-gray-300">8 jam lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Binance luncurkan fitur staking otomatis
+      </h3>
+      <p class="text-sm text-gray-300">Fitur baru memudahkan pengguna mengatur yield secara otomatis setiap hari...</p>
+    </div>
+  </div>
+
+  <!-- Card 5 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://blog.pintu.co.id/wp-content/uploads/2023/07/harga-xrp-hari-ini.jpg" alt="XRP"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-blue-400 text-black text-xs px-2 py-0.5 rounded">LEGAL</span>
+        <span class="text-xs text-gray-300">10 jam lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Ripple menang lagi di pengadilan
+      </h3>
+      <p class="text-sm text-gray-300">Kasus dengan SEC makin dekat ke akhir, komunitas XRP optimis harga bakal naik...</p>
+    </div>
+  </div>
+
+  <!-- Card 6 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://imgsrv2.voi.id/4vOGwVpkWi04-EfQivJsmL_Ze1NhsOyIoleKiasDF8c/auto/1200/675/sm/1/bG9jYWw6Ly8vcHVibGlzaGVycy84NDE2Ny8yMDIxMDkxMTExMzYtbWFpbi5wbmc.jpg" alt="Cardano"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-green-500 text-black text-xs px-2 py-0.5 rounded">BLOCKCHAIN</span>
+        <span class="text-xs text-gray-300">12 jam lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Cardano perkenalkan fitur smart contract baru
+      </h3>
+      <p class="text-sm text-gray-300">Pengembang yakin ini bisa menyaingi Ethereum dalam hal kecepatan dan efisiensi...</p>
+    </div>
+  </div>
+
+  <!-- Card 7 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://imgsrv2.voi.id/ZXQ0Y0LUtfu2BtROwi20QWBtgO7VuNZ9Z-LobCSzW0g/auto/1200/675/sm/1/bG9jYWw6Ly8vcHVibGlzaGVycy80MTg4ODkvMjAyNDA5MjMxNzI4LW1haW4ucG5n.jpg" alt="Dogecoin"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-pink-400 text-black text-xs px-2 py-0.5 rounded">MEMECOIN</span>
+        <span class="text-xs text-gray-300">1 hari lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Dogecoin melonjak 25% usai Elon Musk nge-tweet
+      </h3>
+      <p class="text-sm text-gray-300">Cuitan "Doge to the moon" kembali bikin pasar heboh...</p>
+    </div>
+  </div>
+
+  <!-- Card 8 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://miro.medium.com/v2/resize:fit:2000/1*xPcVR_fkITd0ssKBvJ3GMw.png" alt="Polkadot"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-red-400 text-black text-xs px-2 py-0.5 rounded">TECH</span>
+        <span class="text-xs text-gray-300">1 hari lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Polkadot siap luncurkan parachain baru
+      </h3>
+      <p class="text-sm text-gray-300">Fokus pada interoperabilitas blockchain lintas jaringan global...</p>
+    </div>
+  </div>
+
+  <!-- Card 9 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://media.marketrealist.com/brand-img/bspSr8MNC/0x0/disney-nft-2-1636475192568.jpg" alt="Avalanche"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-teal-400 text-black text-xs px-2 py-0.5 rounded">NFT</span>
+        <span class="text-xs text-gray-300">2 hari lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Avalanche gandeng Disney untuk proyek NFT
+      </h3>
+      <p class="text-sm text-gray-300">Kolaborasi ini disebut bakal membawa NFT ke level mainstream baru...</p>
+    </div>
+  </div>
+
+  <!-- Card 10 -->
+  <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+    <img src="https://imgsrv2.voi.id/3ZiU_MGxh5qoe7ew0w5d7RscTK8yHo04MmmS0W6suO8/auto/1200/675/sm/1/bG9jYWw6Ly8vcHVibGlzaGVycy8yODA3NTUvMjAyMzA1MTkxMzU5LW1haW4uY3JvcHBlZF8xNjg0NDgzNTI0LnBuZw.jpg" alt="Litecoin"
+         class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+    <div class="absolute bottom-0 p-5 text-white">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="bg-gray-400 text-black text-xs px-2 py-0.5 rounded">MARKET</span>
+        <span class="text-xs text-gray-300">3 hari lalu</span>
+      </div>
+      <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+        Litecoin capai level tertinggi dalam 6 bulan
+      </h3>
+      <p class="text-sm text-gray-300">Investor ritel mulai kembali masuk menjelang halving tahun depan...</p>
+    </div>
+  </div>
+
+
+     
+
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://www.esdm.go.id/assets/imagecache/bodyView/arsip-berita-imbas-ketegangan-geopolitik-timur-tengah-icp-juni-meroket-ke-level-usd6933-barel-jzfkkkl.jpg" alt="Minyak Dunia"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-yellow-500 text-black text-xs px-2 py-0.5 rounded">KOMODITAS</span>
+            <span class="text-xs text-gray-300">5 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            Harga Minyak Dunia Turun 2%
+          </h3>
+          <p class="text-sm text-gray-300">Penurunan permintaan global dorong harga minyak Brent ke $84/barel...</p>
+        </div>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+        <img src="https://ik.imagekit.io/goodid/nyc/goodstats/uploads/articles/original/2025/08/25/bi-rate-melandai-bagaimana-dampaknya-ke-ekonomi-indonesia-S3CuPm7oY3.png?tr=w-1200,h-630,fo-center" alt="Tesla"
+             class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+        <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        <div class="absolute bottom-0 p-5 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-red-500 text-black text-xs px-2 py-0.5 rounded">EKONOMI</span>
+            <span class="text-xs text-gray-300">4 jam lalu</span>
+          </div>
+          <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+            BI Rate menurun
+          </h3>
+          <p class="text-sm text-gray-300">Keputusan Lengkap! BI Rate Turun Jadi 4,75%, Deposit Facility 3,75%
+
+/</p>
+        </div>
+      </div>
+
+ <!-- Card 1 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://pict.sindonews.net/dyn/850/pena/news/2023/04/12/38/1071405/wall-street-dibuka-menguat-setelah-inflasi-as-turun-jadi-5-soz.jpg" alt="Wall Street"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-green-600 text-white text-xs px-2 py-0.5 rounded">SAHAM</span>
+      <span class="text-xs text-gray-300">5 jam lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Wall Street Ditutup Menguat, Inflasi AS Melambat
+    </h3>
+    <p class="text-sm text-gray-300">Investor optimis setelah rilis data terbaru menunjukkan inflasi melandai...</p>
+  </div>
+</div>
+
+<!-- Card 2 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://img.idxchannel.com/images/idx/2018/11/28/harga_minyak_dunia.jpg" alt="Oil"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-yellow-600 text-black text-xs px-2 py-0.5 rounded">KOMODITAS</span>
+      <span class="text-xs text-gray-300">8 jam lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Harga Minyak Dunia Sentuh $94 per Barel
+    </h3>
+    <p class="text-sm text-gray-300">Ketegangan geopolitik di Timur Tengah kembali mendorong lonjakan harga minyak...</p>
+  </div>
+</div>
+
+<!-- Card 3 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://imgsrv2.voi.id/YaoD6FkEDeB8YlrGve0eHTuz3hmDLCC4qbMcBueouT4/auto/1200/675/sm/1/bG9jYWw6Ly8vcHVibGlzaGVycy80ODkzNTQvMjAyNTA2MTgxNDUyLW1haW4uY3JvcHBlZF8xNzUwMjMzMTkxLmpwZw.jpg" alt="Bank Indonesia"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded">EKONOMI</span>
+      <span class="text-xs text-gray-300">10 jam lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      BI Tahan Suku Bunga di 6,25% Demi Rupiah
+    </h3>
+    <p class="text-sm text-gray-300">Bank Indonesia fokus menjaga stabilitas nilai tukar dan arus modal masuk...</p>
+  </div>
+</div>
+
+<!-- Card 4 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://www.bankrate.com/2021/08/10160025/What-is-Ethereum.jpeg?auto=webp&optimize=high&crop=16:9" alt="Ethereum"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-orange-600 text-white text-xs px-2 py-0.5 rounded">CRYPTO</span>
+      <span class="text-xs text-gray-300">12 jam lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Ethereum Naik 5% Usai Upgrade “Verkle Trees”
+    </h3>
+    <p class="text-sm text-gray-300">Peningkatan jaringan terbaru membawa sentimen positif ke pasar kripto...</p>
+  </div>
+</div>
+
+<!-- Card 5 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://youngster.id/storage/2018/12/Nodeflux1.jpg" alt="Startup"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-purple-600 text-white text-xs px-2 py-0.5 rounded">BISNIS</span>
+      <span class="text-xs text-gray-300">1 hari lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Startup AI Indonesia Kantongi Pendanaan $20 Juta
+    </h3>
+    <p class="text-sm text-gray-300">Pendanaan baru akan dipakai untuk memperluas ekspansi ke pasar Asia...</p>
+  </div>
+</div>
+
+<!-- Card 6 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://blog.pintu.co.id/wp-content/uploads/2025/09/aster-coin.jpg" alt="Gold"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-orange-600 text-black text-xs px-2 py-0.5 rounded">CRYPTO</span>
+      <span class="text-xs text-gray-300">1 hari lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Token $ASTER Turun 23% dari ATH, Masih Ada Harapan?
+    </h3>
+    <p class="text-sm text-gray-300">Investor mulai ragu apakah altcoin ini bisa rebound dari penurunan tajam...</p>
+  </div>
+</div>
+
+<!-- Card 7 -->
+
+
+<!-- Card 8 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://cdn.8mediatech.com/gambar/8279693435-rupiah_menguat_dampak_dolar_melemah_analisis_sentimen_global.jpg" alt="USD"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-green-600 text-white text-xs px-2 py-0.5 rounded">KURS</span>
+      <span class="text-xs text-gray-300">2 hari lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Rupiah Menguat ke Rp15.950, Dolar AS Melemah
+    </h3>
+    <p class="text-sm text-gray-300">Penguatan rupiah didorong melemahnya dolar di tengah kebijakan global...</p>
+  </div>
+</div>
+
+<!-- Card 9 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://curupekspress.bacakoran.co/upload/954b3e18c33835c5592688a9765f4444.jpg" alt="Stock Investor"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-pink-600 text-white text-xs px-2 py-0.5 rounded">INVESTASI</span>
+      <span class="text-xs text-gray-300">3 hari lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Investor Muda Dominasi Pasar Modal Indonesia
+    </h3>
+    <p class="text-sm text-gray-300">Generasi baru mulai mengambil peran besar dalam investasi pasar modal...</p>
+  </div>
+</div>
+
+<!-- Card 10 -->
+<div class="relative rounded-2xl overflow-hidden group cursor-pointer">
+  <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80" alt="Tech Stock"
+       class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105">
+  <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+  <div class="absolute bottom-0 p-5 text-white">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="bg-blue-700 text-white text-xs px-2 py-0.5 rounded">TEKNOLOGI</span>
+      <span class="text-xs text-gray-300">3 hari lalu</span>
+    </div>
+    <h3 class="text-lg font-semibold mb-1 group-hover:text-green-400 transition">
+      Saham Teknologi Melejit Berkat Chip AI Baru
+    </h3>
+    <p class="text-sm text-gray-300">Rilis chip kecerdasan buatan terbaru membuat saham teknologi melonjak tajam...</p>
+  </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+    
+   <!-- Financial Advisor Section -->
+<div id="advisor" class="section hidden py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-3xl font-bold text-center mb-12">Financial Advisor</h2>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Chat Interface -->
+      <div class="bg-gray-900 rounded-lg p-6">
+        <h3 class="text-xl font-semibold mb-4">Chat dengan AI Financial Advisor</h3>
+        
+        <div id="chat-messages" class="h-96 overflow-y-auto mb-4 space-y-4 p-4 bg-gray-800 rounded">
+          <!-- Pesan awal AI -->
+          <div class="flex items-start">
+            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">AI</div>
+            <div class="bg-gray-700 rounded-lg p-3 max-w-xs">
+              <p class="text-sm">Halo! Saya AI Financial Advisor LITERANANCE. Bagaimana saya bisa membantu Anda hari ini?</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex">
+          <input type="text" id="chat-input" placeholder="Tanyakan tentang investasi, saham, crypto..." 
+                 class="flex-1 bg-gray-800 border border-gray-700 rounded-l px-4 py-2 text-white focus:outline-none focus:border-green-500">
+          <button onclick="sendMessage()" class="bg-green-500 text-white px-6 py-2 rounded-r hover:bg-green-600">
+            Kirim
+          </button>
+        </div>
+        
+        <!-- Quick Questions -->
+        <div class="mt-4">
+          <p class="text-sm text-gray-400 mb-2">Pertanyaan Cepat:</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="quickQuestion('Bagaimana cara memulai investasi?')" class="bg-gray-700 text-xs px-3 py-1 rounded hover:bg-gray-600">
+              Cara memulai investasi?
+            </button>
+            <button onclick="quickQuestion('Apa itu diversifikasi portfolio?')" class="bg-gray-700 text-xs px-3 py-1 rounded hover:bg-gray-600">
+              Diversifikasi portfolio?
+            </button>
+            <button onclick="quickQuestion('Kapan waktu terbaik beli saham?')" class="bg-gray-700 text-xs px-3 py-1 rounded hover:bg-gray-600">
+              Waktu terbaik beli saham?
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Portfolio Analysis -->
+      <div class="space-y-6">
+        <div class="bg-gray-900 rounded-lg p-6">
+          <h3 class="text-xl font-semibold mb-4">Analisis Portfolio</h3>
+          
+          <div class="mb-6">
+            <label class="block text-sm text-gray-400 mb-2">Total Investasi (Rp)</label>
+            <input type="number" id="total-investment" placeholder="100000000" 
+                   class="w-full bg-gray-800 border border-gray-700 rounded px-4 py-2 text-white focus:outline-none focus:border-green-500">
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm text-gray-400 mb-2">Profil Risiko</label>
+            <select id="risk-profile" class="w-full bg-gray-800 border border-gray-700 rounded px-4 py-2 text-white focus:outline-none focus:border-green-500">
+              <option value="conservative">Konservatif</option>
+              <option value="moderate">Moderat</option>
+              <option value="aggressive">Agresif</option>
+            </select>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm text-gray-400 mb-2">Tujuan Investasi</label>
+            <select id="investment-goal" class="w-full bg-gray-800 border border-gray-700 rounded px-4 py-2 text-white focus:outline-none focus:border-green-500">
+              <option value="retirement">Pensiun</option>
+              <option value="house">Beli Rumah</option>
+              <option value="education">Pendidikan</option>
+              <option value="wealth">Kekayaan Jangka Panjang</option>
+            </select>
+          </div>
+          
+          <button onclick="analyzePortfolio()" class="w-full bg-green-500 text-white py-3 rounded hover:bg-green-600 font-semibold">
+            Analisis Portfolio
+          </button>
+        </div>
+        
+        <!-- Recommendations -->
+        <div id="recommendations" class="bg-gray-900 rounded-lg p-6 hidden">
+          <h3 class="text-xl font-semibold mb-4">Rekomendasi Investasi</h3>
+          <div id="recommendation-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Script Chat & Portfolio -->
+<script>
+  const apiKey = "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"; // <--- Ganti pakai API Key lu
+
+  async function sendMessage() {
+    const input = document.getElementById("chat-input");
+    if (input.value.trim() === "") return;
+
+    appendMessage("user", input.value);
+
+    // placeholder "AI sedang mengetik..."
+    const loadingId = appendMessage("ai", "⏳ Sedang mengetik...");
+
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o", // Bisa diganti "gpt-4o-mini" kalau lebih ringan
+          messages: [{ role: "user", content: input.value }]
+        })
+      });
+
+      const data = await response.json();
+      const botReply = data.choices?.[0]?.message?.content || "Maaf, ada masalah dengan AI.";
+      
+      // ganti pesan loading jadi balasan AI
+      updateMessage(loadingId, botReply);
+    } catch (error) {
+      updateMessage(loadingId, "⚠️ Error: " + error.message);
+    }
+
+    input.value = "";
+  }
+
+  function appendMessage(sender, text) {
+    const messagesDiv = document.getElementById("chat-messages");
+    const msgDiv = document.createElement("div");
+    msgDiv.className = "flex items-start mb-2";
+    const id = "msg-" + Date.now();
+    msgDiv.id = id;
+
+    if (sender === "ai") {
+      msgDiv.innerHTML = `
+        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">AI</div>
+        <div class="bg-gray-700 rounded-lg p-3 max-w-xs">
+          <p class="text-sm">${text}</p>
+        </div>`;
+    } else {
+      msgDiv.innerHTML = `
+        <div class="ml-auto bg-green-600 rounded-lg p-3 max-w-xs">
+          <p class="text-sm text-white">${text}</p>
+        </div>`;
+    }
+
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    return id;
+  }
+
+  function updateMessage(id, newText) {
+    const msgDiv = document.getElementById(id);
+    if (msgDiv) {
+      const p = msgDiv.querySelector("p");
+      if (p) p.textContent = newText;
+    }
+  }
+
+  function quickQuestion(q) {
+    document.getElementById("chat-input").value = q;
+    sendMessage();
+  }
+
+  function analyzePortfolio() {
+    const total = document.getElementById("total-investment").value;
+    const risk = document.getElementById("risk-profile").value;
+    const goal = document.getElementById("investment-goal").value;
+
+    let rec = "<ul class='list-disc pl-5 space-y-2 text-sm'>";
+
+    if (risk === "conservative") {
+      rec += "<li>60% Reksa Dana Pasar Uang</li>";
+      rec += "<li>30% Obligasi</li>";
+      rec += "<li>10% Saham Bluechip</li>";
+    } else if (risk === "moderate") {
+      rec += "<li>40% Saham Bluechip</li>";
+      rec += "<li>30% Obligasi</li>";
+      rec += "<li>30% Reksa Dana Campuran</li>";
+    } else {
+      rec += "<li>60% Saham (Bluechip + Growth)</li>";
+      rec += "<li>25% Crypto & ETF</li>";
+      rec += "<li>15% Cash/Obligasi</li>";
+    }
+
+    rec += "</ul>";
+
+    if (goal === "retirement") {
+      rec += "<p class='mt-3 text-yellow-400'>Fokus ke instrumen jangka panjang stabil.</p>";
+    } else if (goal === "house") {
+      rec += "<p class='mt-3 text-yellow-400'>Pilih instrumen aman, jangan terlalu spekulatif.</p>";
+    } else if (goal === "education") {
+      rec += "<p class='mt-3 text-yellow-400'>Pastikan ada likuiditas tinggi untuk kebutuhan mendadak.</p>";
+    } else {
+      rec += "<p class='mt-3 text-yellow-400'>Bangun portofolio seimbang untuk pertumbuhan jangka panjang.</p>";
+    }
+
+    document.getElementById("recommendation-content").innerHTML = rec;
+    document.getElementById("recommendations").classList.remove("hidden");
+  }
+</script>
+
+
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold text-green-400 mb-4">LITERANANCE</h3>
+                    <p class="text-gray-300">Platform pembelajaran finansial terlengkap untuk menguasai dunia investasi dan trading.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Pembelajaran</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-green-400">Investasi Dasar</a></li>
+                        <li><a href="#" class="hover:text-green-400">Saham</a></li>
+                        <li><a href="#" class="hover:text-green-400">Cryptocurrency</a></li>
+                        <li><a href="#" class="hover:text-green-400">Manajemen Risiko</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Tools</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-green-400">Quiz Interaktif</a></li>
+                        <li><a href="#" class="hover:text-green-400">Analisis Chart</a></li>
+                        <li><a href="#" class="hover:text-green-400">Berita Finansial</a></li>
+                        <li><a href="#" class="hover:text-green-400">AI Advisor</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Kontak</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>📧 info@literanance.com</li>
+                        <li>📱 +62 822 8316 0059</li>
+                        <li>🌐 www.literanance.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 LITERANANCE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+  <script>
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('text-white');
+                item.classList.add('text-gray-300');
+            });
+            event.target.classList.remove('text-gray-300');
+            event.target.classList.add('text-white');
+        }
+
+        // Quiz System
+        let currentQuiz = null;
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let quizTimer = null;
+        let timeLeft = 0;
+
+        const quizData = {
+            investasi: {
+                title: "Quiz Investasi Dasar",
+                time: 600, // 10 minutes
+                questions: [
+                    {
+                        question: "Apa yang dimaksud dengan diversifikasi dalam investasi?",
+                        options: [
+                            "Menempatkan semua uang di satu jenis investasi",
+                            "Menyebar investasi ke berbagai jenis aset",
+                            "Hanya berinvestasi di saham",
+                            "Menyimpan uang di bank saja"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa keuntungan utama dari investasi jangka panjang?",
+                        options: [
+                            "Keuntungan cepat",
+                            "Risiko tinggi",
+                            "Compound interest",
+                            "Likuiditas tinggi"
+                        ],
+                        correct: 2
+                    },
+                    {
+                        question: "Apa yang dimaksud dengan inflasi?",
+                        options: [
+                            "Penurunan harga barang",
+                            "Kenaikan harga barang secara umum",
+                            "Stabilitas harga",
+                            "Deflasi ekonomi"
+                        ],
+                        correct: 1
+                    }
+                ]
+            },
+            saham: {
+                title: "Quiz Investasi Saham",
+                time: 900, // 15 minutes
+                questions: [
+                    {
+                        question: "Apa yang dimaksud dengan P/E Ratio?",
+                        options: [
+                            "Price to Earnings Ratio",
+                            "Profit to Expense Ratio",
+                            "Price to Equity Ratio",
+                            "Performance to Efficiency Ratio"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        question: "Kapan waktu terbaik untuk membeli saham?",
+                        options: [
+                            "Saat harga tertinggi",
+                            "Saat pasar bullish",
+                            "Saat harga undervalued",
+                            "Saat semua orang membeli"
+                        ],
+                        correct: 2
+                    }
+                ]
+            },
+            crypto: {
+                title: "Quiz Cryptocurrency",
+                time: 720, // 12 minutes
+                questions: [
+                    {
+                        question: "Apa yang dimaksud dengan blockchain?",
+                        options: [
+                            "Database terpusat",
+                            "Teknologi distributed ledger",
+                            "Sistem perbankan tradisional",
+                            "Platform trading"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "Apa fungsi utama Bitcoin?",
+                        options: [
+                            "Hanya untuk spekulasi",
+                            "Digital currency dan store of value",
+                            "Gaming token",
+                            "Social media coin"
+                        ],
+                        correct: 1
+                    }
+                ]
+            },
+            risk: {
+                title: "Quiz Manajemen Risiko",
+                time: 480, // 8 minutes
+                questions: [
+                    {
+                        question: "Apa prinsip utama manajemen risiko?",
+                        options: [
+                            "Menghindari semua risiko",
+                            "Mengambil risiko sebesar-besarnya",
+                            "Mengelola dan meminimalkan risiko",
+                            "Mengabaikan risiko"
+                        ],
+                        correct: 2
+                    },
+                    {
+                        question: "Berapa persen maksimal yang sebaiknya diinvestasikan dalam satu aset?",
+                        options: [
+                            "100%",
+                            "50%",
+                            "20%",
+                            "5-10%"
+                        ],
+                        correct: 3
+                    }
+                ]
+            }
+        };
+
+        function startQuiz(quizType) {
+            currentQuiz = quizData[quizType];
+            currentQuestion = 0;
+            userAnswers = [];
+            timeLeft = currentQuiz.time;
+            
+            document.getElementById('quiz-selection').classList.add('hidden');
+            document.getElementById('quiz-game').classList.remove('hidden');
+            document.getElementById('quiz-title').textContent = currentQuiz.title;
+            
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            quizTimer = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('quiz-timer').textContent = `⏱️ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(quizTimer);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const question = currentQuiz.questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('quiz-progress').textContent = `${currentQuestion + 1}/${currentQuiz.questions.length}`;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option border border-gray-600 rounded p-3';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').textContent = currentQuestion === currentQuiz.questions.length - 1 ? 'Selesai' : 'Selanjutnya';
+        }
+
+        function selectOption(index, element) {
+            // Remove previous selection
+            document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection to clicked option
+            element.classList.add('selected');
+            userAnswers[currentQuestion] = index;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < currentQuiz.questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            clearInterval(quizTimer);
+            
+            // Calculate score
+            let score = 0;
+            currentQuiz.questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+            
+            // Show results
+            document.getElementById('quiz-game').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+            document.getElementById('final-score').textContent = `${score}/${currentQuiz.questions.length}`;
+            
+            let message = '';
+            const percentage = (score / currentQuiz.questions.length) * 100;
+            if (percentage >= 80) {
+                message = 'Excellent! Anda menguasai materi dengan baik!';
+            } else if (percentage >= 60) {
+                message = 'Good job! Masih ada ruang untuk improvement.';
+            } else {
+                message = 'Keep learning! Pelajari kembali materinya ya.';
+            }
+            document.getElementById('score-message').textContent = message;
+        }
+
+        function resetQuiz() {
+            startQuiz(Object.keys(quizData).find(key => quizData[key] === currentQuiz));
+        }
+
+        function backToQuizSelection() {
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-selection').classList.remove('hidden');
+        }
+
+        // Event listeners for quiz navigation
+        document.getElementById('next-btn').onclick = nextQuestion;
+        document.getElementById('prev-btn').onclick = prevQuestion;
+
+        // Chart functionality
+        let priceChart = null;
+
+        function initChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            // Generate sample data
+            const labels = [];
+            const data = [];
+            const basePrice = 43000;
+            
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }));
+                
+                const variation = (Math.random() - 0.5) * 2000;
+                data.push(basePrice + variation + (Math.random() * 1000));
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price (USD)',
+                        data: data,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#9ca3af'
+                            },
+                            grid: {
+                                color: '#374151'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#9ca3af',
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            },
+                            grid: {
+                                color: '#374151'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            const selector = document.getElementById('chart-selector');
+            const selectedCrypto = selector.value;
+            
+            // Update chart with new data (simulated)
+            const newData = [];
+            let basePrice;
+            
+            switch(selectedCrypto) {
+                case 'btc': basePrice = 43000; break;
+                case 'eth': basePrice = 2650; break;
+                case 'bnb': basePrice = 315; break;
+                case 'ada': basePrice = 0.45; break;
+            }
+            
+            for (let i = 0; i < 31; i++) {
+                const variation = (Math.random() - 0.5) * (basePrice * 0.1);
+                newData.push(basePrice + variation);
+            }
+            
+            priceChart.data.datasets[0].data = newData;
+            priceChart.update();
+        }
+
+       // Financial Advisor Chat
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, 'user');
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const response = generateAIResponse(message);
+                    addMessage(response, 'ai');
+                }, 1000);
+            }
+        }
+
+        function quickQuestion(question) {
+            document.getElementById('chat-input').value = question;
+            sendMessage();
+        }
+
+        function addMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">U</div>
+                    <div class="bg-blue-600 rounded-lg p-3 max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">AI</div>
+                    <div class="bg-gray-700 rounded-lg p-3 max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateAIResponse(message) {
+            const responses = {
+                'bagaimana cara memulai investasi': 'Untuk memulai investasi, pertama tentukan tujuan finansial Anda, kemudian pelajari berbagai jenis investasi seperti saham, obligasi, dan reksa dana. Mulai dengan jumlah kecil dan diversifikasi portfolio Anda.',
+                'apa itu diversifikasi portfolio': 'Diversifikasi portfolio adalah strategi menyebar investasi ke berbagai jenis aset untuk mengurangi risiko. Jangan menaruh semua telur dalam satu keranjang!',
+                'kapan waktu terbaik beli saham': 'Waktu terbaik membeli saham adalah ketika harga undervalued berdasarkan analisis fundamental. Ingat prinsip "buy low, sell high" dan lakukan dollar cost averaging untuk mengurangi risiko timing.',
+                'default': 'Terima kasih atas pertanyaan Anda. Sebagai AI Financial Advisor, saya siap membantu Anda dengan berbagai topik investasi, saham, crypto, dan perencanaan keuangan. Bisa Anda jelaskan lebih spesifik apa yang ingin Anda ketahui?'
+            };
+            
+            const lowerMessage = message.toLowerCase();
+            for (const key in responses) {
+                if (lowerMessage.includes(key)) {
+                    return responses[key];
+                }
+            }
+            
+            return responses.default;
+        }
+
+        function analyzePortfolio() {
+            const investment = document.getElementById('total-investment').value;
+            const riskProfile = document.getElementById('risk-profile').value;
+            const goal = document.getElementById('investment-goal').value;
+            
+            if (!investment) {
+                alert('Mohon masukkan jumlah investasi');
+                return;
+            }
+            
+            const recommendations = document.getElementById('recommendations');
+            const content = document.getElementById('recommendation-content');
+            
+            let allocation = '';
+            if (riskProfile === 'conservative') {
+                allocation = `
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-green-400">Rekomendasi Alokasi Konservatif:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between"><span>Obligasi/Deposito:</span><span>60%</span></div>
+                            <div class="flex justify-between"><span>Reksa Dana Saham:</span><span>25%</span></div>
+                            <div class="flex justify-between"><span>Emas:</span><span>10%</span></div>
+                            <div class="flex justify-between"><span>Cash/Emergency Fund:</span><span>5%</span></div>
+                        </div>
+                        <p class="text-sm text-gray-300">Profil ini cocok untuk investor yang mengutamakan keamanan modal dengan return moderat.</p>
+                    </div>
+                `;
+            } else if (riskProfile === 'moderate') {
+                allocation = `
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-green-400">Rekomendasi Alokasi Moderat:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between"><span>Saham/Reksa Dana Saham:</span><span>50%</span></div>
+                            <div class="flex justify-between"><span>Obligasi:</span><span>30%</span></div>
+                            <div class="flex justify-between"><span>Cryptocurrency:</span><span>10%</span></div>
+                            <div class="flex justify-between"><span>Emas/Komoditas:</span><span>10%</span></div>
+                        </div>
+                        <p class="text-sm text-gray-300">Profil ini memberikan keseimbangan antara pertumbuhan dan stabilitas.</p>
+                    </div>
+                `;
+            } else {
+                allocation = `
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-green-400">Rekomendasi Alokasi Agresif:</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between"><span>Saham Growth:</span><span>60%</span></div>
+                            <div class="flex justify-between"><span>Cryptocurrency:</span><span>20%</span></div>
+                            <div class="flex justify-between"><span>Saham Value:</span><span>15%</span></div>
+                            <div class="flex justify-between"><span>Cash untuk Trading:</span><span>5%</span></div>
+                        </div>
+                        <p class="text-sm text-gray-300">Profil ini untuk investor yang siap dengan volatilitas tinggi demi potensi return maksimal.</p>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = allocation;
+            recommendations.classList.remove('hidden');
+        }
+
+        // Enter key support for chat
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Initialize chart when analysis section is shown
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize chart after a short delay to ensure canvas is ready
+            setTimeout(initChart, 100);
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a59d3161b1f93e',t:'MTc1NzA3NDEyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
